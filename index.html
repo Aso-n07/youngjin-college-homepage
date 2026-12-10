@@ -34,6 +34,23 @@
   .contact { text-align:center; }
   footer { background:var(--dark); color:#bfc7d2; padding:36px 0; font-size:14px; text-align:center; }
   footer b { color:#fff; }
+  .auth-btn { background:var(--main); color:#fff; border:0; padding:8px 18px; border-radius:20px; font-weight:700; cursor:pointer; font-size:14px; }
+  .auth-btn:hover { opacity:.9; }
+  .user-info { font-size:14px; display:flex; gap:10px; align-items:center; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:20; }
+  .modal.open { display:flex; }
+  .modal-box { background:#fff; border-radius:14px; width:100%; max-width:380px; padding:30px 28px; position:relative; margin:16px; }
+  .modal-close { position:absolute; top:12px; right:16px; background:none; border:0; font-size:24px; cursor:pointer; color:#667; }
+  .tabs { display:flex; margin-bottom:22px; border-bottom:2px solid #e3e8ef; }
+  .tabs button { flex:1; background:none; border:0; padding:10px; font-size:16px; font-weight:700; color:#99a; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; }
+  .tabs button.active { color:var(--main); border-bottom-color:var(--main); }
+  .auth-form label { display:block; font-size:14px; font-weight:600; margin-bottom:12px; }
+  .auth-form input { display:block; width:100%; margin-top:6px; padding:11px 12px; border:1px solid #cfd7e3; border-radius:8px; font-size:15px; }
+  .auth-form .submit { width:100%; margin-top:6px; padding:13px; background:var(--main); color:#fff; border:0; border-radius:8px; font-size:16px; font-weight:700; cursor:pointer; }
+  .auth-form .submit:disabled { opacity:.6; }
+  .auth-msg { min-height:22px; font-size:14px; margin-top:12px; text-align:center; }
+  .auth-msg.error { color:#d93025; }
+  .auth-msg.ok { color:#188038; }
   @media (max-width:760px){ nav ul{display:none;} .hero h1{font-size:30px;} }
 </style>
 </head>
@@ -51,6 +68,9 @@
         <li><a href="#contact">찾아오시는 길</a></li>
       </ul>
     </nav>
+    <div class="user-info" id="userArea">
+      <button class="auth-btn" id="openLogin">로그인</button>
+    </div>
   </div>
 </header>
 
@@ -135,6 +155,31 @@
   </div>
 </section>
 
+<!-- 로그인 모달 -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-box">
+    <button class="modal-close" id="closeAuth" aria-label="닫기">&times;</button>
+    <h2 id="authTitle" style="font-size:24px;margin-bottom:18px;">영진전문대 로그인</h2>
+    <div class="tabs">
+      <button type="button" class="active" data-mode="login">로그인</button>
+      <button type="button" data-mode="signup">회원가입</button>
+    </div>
+    <form class="auth-form" id="authForm" novalidate>
+      <label>이메일
+        <input type="email" name="email" id="authEmail" placeholder="example@youngjin.ac.kr" autocomplete="email" required>
+      </label>
+      <label>비밀번호
+        <input type="password" name="password" id="authPassword" placeholder="8자 이상" autocomplete="current-password" minlength="8" required>
+      </label>
+      <label id="nameRow" style="display:none;">이름
+        <input type="text" name="name" id="authName" placeholder="홍길동" autocomplete="name">
+      </label>
+      <button type="submit" class="submit" id="authSubmit">로그인</button>
+      <p class="auth-msg" id="authMsg" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <p><b>영진전문대학교</b></p>
@@ -142,6 +187,107 @@
     <p>&copy; 2026 Youngjin College. All rights reserved.</p>
   </div>
 </footer>
+
+<script>
+/*
+ * 인증 로직 (현재: 브라우저 localStorage 데모)
+ * Supabase 연동 시 AuthService 의 메서드 구현만 교체하면 됩니다.
+ *   - 로그인:   supabase.auth.signInWithPassword({ email, password })
+ *   - 회원가입: supabase.auth.signUp({ email, password, options: { data: { name } } })
+ *   - 로그아웃: supabase.auth.signOut()
+ *   - 세션:     supabase.auth.getSession() / onAuthStateChange()
+ */
+const AuthService = {
+  key: 'yj_users',
+  sessionKey: 'yj_session',
+  _users() { return JSON.parse(localStorage.getItem(this.key) || '[]'); },
+  async signUp({ email, password, name }) {
+    const users = this._users();
+    if (users.some(u => u.email === email)) throw new Error('이미 가입된 이메일입니다.');
+    users.push({ email, password, name });
+    localStorage.setItem(this.key, JSON.stringify(users));
+    return { email, name };
+  },
+  async signIn({ email, password }) {
+    const user = this._users().find(u => u.email === email && u.password === password);
+    if (!user) throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.');
+    const session = { email: user.email, name: user.name };
+    localStorage.setItem(this.sessionKey, JSON.stringify(session));
+    return session;
+  },
+  async signOut() { localStorage.removeItem(this.sessionKey); },
+  getUser() { return JSON.parse(localStorage.getItem(this.sessionKey) || 'null'); }
+};
+
+const modal = document.getElementById('authModal');
+const form = document.getElementById('authForm');
+const msg = document.getElementById('authMsg');
+const submitBtn = document.getElementById('authSubmit');
+const nameRow = document.getElementById('nameRow');
+let mode = 'login';
+
+function showMsg(text, type) { msg.textContent = text; msg.className = 'auth-msg ' + type; }
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  nameRow.style.display = m === 'signup' ? 'block' : 'none';
+  document.getElementById('authName').required = m === 'signup';
+  document.getElementById('authPassword').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+  submitBtn.textContent = m === 'signup' ? '회원가입' : '로그인';
+  msg.textContent = ''; msg.className = 'auth-msg';
+}
+
+function openModal(m = 'login') { setMode(m); modal.classList.add('open'); document.getElementById('authEmail').focus(); }
+function closeModal() { modal.classList.remove('open'); form.reset(); setMode('login'); }
+
+function renderUser(user) {
+  const area = document.getElementById('userArea');
+  if (user) {
+    area.innerHTML = '<span><b></b>님</span><button class="auth-btn" id="logoutBtn">로그아웃</button>';
+    area.querySelector('b').textContent = user.name;
+    document.getElementById('logoutBtn').addEventListener('click', async () => { await AuthService.signOut(); renderUser(null); });
+  } else {
+    area.innerHTML = '<button class="auth-btn" id="openLogin">로그인</button>';
+    document.getElementById('openLogin').addEventListener('click', () => openModal('login'));
+  }
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.getElementById('closeAuth').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const name = document.getElementById('authName').value.trim();
+  msg.className = 'auth-msg';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg('올바른 이메일을 입력해 주세요.', 'error');
+  if (password.length < 8) return showMsg('비밀번호는 8자 이상이어야 합니다.', 'error');
+  if (mode === 'signup' && !name) return showMsg('이름을 입력해 주세요.', 'error');
+  submitBtn.disabled = true;
+  try {
+    if (mode === 'signup') {
+      await AuthService.signUp({ email, password, name });
+      setMode('login');
+      document.getElementById('authEmail').value = email;
+      showMsg('회원가입이 완료되었습니다. 로그인해 주세요.', 'ok');
+    } else {
+      const user = await AuthService.signIn({ email, password });
+      renderUser(user);
+      closeModal();
+    }
+  } catch (err) {
+    showMsg(err.message, 'error');
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+renderUser(AuthService.getUser());
+</script>
 
 </body>
 </html>
