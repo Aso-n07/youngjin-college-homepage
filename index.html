@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영진전문대학교 | 미래를 설계하는 대학</title>
+<style>
+  :root { --main:#0b4fa0; --accent:#f39c12; --dark:#1d2733; --light:#f4f7fb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Malgun Gothic","맑은 고딕",sans-serif; color:var(--dark); line-height:1.6; }
+  a { color:inherit; text-decoration:none; }
+  header { position:sticky; top:0; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.08); z-index:10; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 20px; }
+  .nav { display:flex; justify-content:space-between; align-items:center; height:70px; }
+  .logo { font-size:22px; font-weight:700; color:var(--main); }
+  nav ul { display:flex; gap:26px; list-style:none; }
+  nav a { font-weight:600; }
+  nav a:hover { color:var(--main); }
+  .hero { background:linear-gradient(120deg,var(--main),#1f7ad6); color:#fff; padding:110px 0; text-align:center; }
+  .hero h1 { font-size:44px; margin-bottom:16px; }
+  .hero p { font-size:18px; opacity:.92; margin-bottom:30px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; padding:14px 30px; border-radius:30px; font-weight:700; }
+  section { padding:80px 0; }
+  section.alt { background:var(--light); }
+  h2 { font-size:32px; text-align:center; margin-bottom:12px; color:var(--main); }
+  .sub { text-align:center; color:#667; margin-bottom:45px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+  .card { background:#fff; border-radius:14px; padding:30px 24px; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+  .card h3 { color:var(--main); margin-bottom:10px; }
+  .stats { display:flex; justify-content:space-around; text-align:center; flex-wrap:wrap; gap:20px; }
+  .stats div strong { display:block; font-size:36px; color:var(--main); }
+  .notice li { list-style:none; padding:14px 0; border-bottom:1px solid #e3e8ef; display:flex; justify-content:space-between; }
+  .notice ul { max-width:720px; margin:0 auto; }
+  .contact { text-align:center; }
+  footer { background:var(--dark); color:#bfc7d2; padding:36px 0; font-size:14px; text-align:center; }
+  footer b { color:#fff; }
+  @media (max-width:760px){ nav ul{display:none;} .hero h1{font-size:30px;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo">영진전문대학교</a>
+    <nav>
+      <ul>
+        <li><a href="#about">학교소개</a></li>
+        <li><a href="#dept">학과안내</a></li>
+        <li><a href="#admission">입학안내</a></li>
+        <li><a href="#notice">공지사항</a></li>
+        <li><a href="#contact">찾아오시는 길</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>미래를 설계하는 영진전문대학교</h1>
+    <p>실무 중심 교육으로 현장에서 바로 통하는 인재를 키웁니다.</p>
+    <a href="#admission" class="btn">2027학년도 입학 상담 신청</a>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap">
+    <h2>학교소개</h2>
+    <p class="sub">배움의 즐거움과 취업의 자신감을 함께 드립니다</p>
+    <div class="grid">
+      <div class="card"><h3>실무 중심 교육</h3><p>산업체 연계 교육과정과 현장실습으로 즉시 활용 가능한 역량을 기릅니다.</p></div>
+      <div class="card"><h3>높은 취업률</h3><p>기업 맞춤형 취업 프로그램과 1:1 진로 상담으로 졸업 후 진로를 책임집니다.</p></div>
+      <div class="card"><h3>편안한 학습 환경</h3><p>최신 실습실과 도서관, 기숙사 등 학생 중심의 캠퍼스를 제공합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="dept" class="alt">
+  <div class="wrap">
+    <h2>학과안내</h2>
+    <p class="sub">적성에 맞는 전공을 선택하세요</p>
+    <div class="grid">
+      <div class="card"><h3>컴퓨터정보계열</h3><p>소프트웨어개발, 인공지능, 게임콘텐츠 등 IT 실무 인재를 양성합니다.</p></div>
+      <div class="card"><h3>간호보건계열</h3><p>임상 실습 중심의 간호학과, 치위생학과 등 보건의료 전문인을 키웁니다.</p></div>
+      <div class="card"><h3>디자인·미디어계열</h3><p>시각디자인, 영상미디어 등 창의적 콘텐츠 제작 역량을 기릅니다.</p></div>
+      <div class="card"><h3>경영·호텔계열</h3><p>경영행정, 호텔관광 등 서비스 산업을 이끄는 실무 인재를 양성합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>학교 현황</h2>
+    <p class="sub">숫자로 보는 영진전문대학교</p>
+    <div class="stats">
+      <div><strong>30+</strong>전공 학과</div>
+      <div><strong>90%+</strong>졸업생 취업률</div>
+      <div><strong>200+</strong>협약 기업</div>
+      <div><strong>10,000+</strong>누적 졸업생</div>
+    </div>
+  </div>
+</section>
+
+<section id="admission" class="alt">
+  <div class="wrap">
+    <h2>입학안내</h2>
+    <p class="sub">여러분의 도전을 기다립니다</p>
+    <div class="grid">
+      <div class="card"><h3>수시모집</h3><p>학생부교과, 학생부종합, 실기 전형 등 다양한 방법으로 지원할 수 있습니다.</p></div>
+      <div class="card"><h3>정시모집</h3><p>수능 성적 반영 전형으로 원하는 학과에 도전해 보세요.</p></div>
+      <div class="card"><h3>편입학</h3><p>전문학사 취득 후 학업을 이어가고 싶은 분을 위한 편입 과정입니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="notice">
+  <div class="wrap">
+    <h2>공지사항</h2>
+    <p class="sub">학교의 주요 소식을 확인하세요</p>
+    <ul class="notice">
+      <li><span>[입학] 2027학년도 수시모집 원서 접수 안내</span><span>2026.12.01</span></li>
+      <li><span>[학사] 2026학년도 겨울방학 행정실 운영 안내</span><span>2026.12.05</span></li>
+      <li><span>[장학] 2027학년도 1학기 교내장학금 신청 안내</span><span>2026.12.08</span></li>
+      <li><span>[취업] 산업체 연계 채용박람회 개최 안내</span><span>2026.12.10</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="contact" class="alt contact">
+  <div class="wrap">
+    <h2>찾아오시는 길</h2>
+    <p class="sub">언제든지 편하게 방문해 주세요</p>
+    <p><b>주소</b> : (00000) 서울특별시 OO구 OO로 000 (실제 주소로 수정하세요)</p>
+    <p><b>대표전화</b> : 02-000-0000 &nbsp;|&nbsp; <b>입학상담</b> : 02-000-0001</p>
+    <p><b>이메일</b> : admission@youngjin.ac.kr</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>영진전문대학교</b></p>
+    <p>(00000) 서울특별시 OO구 OO로 000 | 대표전화 02-000-0000</p>
+    <p>&copy; 2026 Youngjin College. All rights reserved.</p>
+  </div>
+</footer>
+
+</body>
+</html>
