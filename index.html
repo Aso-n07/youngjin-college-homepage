@@ -244,6 +244,19 @@ const SUPABASE_URL = 'https://uukxuogbnjtqhgpfrzvp.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_aDYuR9xmkgTZaKXwRe1J9g_6HQrlTTH';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Supabase 오류를 사용자용 안내 문구로 바꿈
+function friendlyError(err, kind) {
+  const code = err.code || err.error_code || '';
+  const status = err.status || 0;
+  if (status === 429 || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') {
+    return '요청이 많아 잠시 제한되었습니다. 몇 분 후 다시 시도하거나, 이미 계정이 있다면 로그인을 이용해 주세요.';
+  }
+  if (code === 'email_not_confirmed') return '이메일 인증이 아직 완료되지 않았습니다. 인증 메일을 확인해 주세요.';
+  if (code === 'user_already_exists' || code === 'email_exists') return '이미 가입된 이메일입니다. 로그인해 주세요.';
+  if (kind === 'login') return '이메일 또는 비밀번호가 올바르지 않습니다.';
+  return '회원가입에 실패했습니다: ' + err.message;
+}
+
 let currentUser = null;   // { id, email, name }
 let myRole = 'member';    // profiles.role
 const toUser = s => (s && s.user) ? { id: s.user.id, email: s.user.email, name: (s.user.user_metadata && s.user.user_metadata.name) || s.user.email } : null;
@@ -251,11 +264,11 @@ const toUser = s => (s && s.user) ? { id: s.user.id, email: s.user.email, name: 
 const AuthService = {
   async signUp({ email, password, name }) {
     const { error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(friendlyError(error, 'signup'));
   },
   async signIn({ email, password }) {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.');
+    if (error) throw new Error(friendlyError(error, 'login'));
     return toUser(data.session);
   },
   async signOut() { await sb.auth.signOut(); },
