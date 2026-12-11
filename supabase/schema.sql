@@ -1,3 +1,6 @@
+-- Supabase 프로젝트: uukxuogbnjtqhgpfrzvp (Aso-n07's Project)
+-- 테스트 계정 비밀번호는 저장소에 두지 않습니다. 실행 시 <TEST_PASSWORD> 를 직접 입력하세요.
+
 -- 1) 비밀번호 해시용 확장
 create extension if not exists pgcrypto;
 
@@ -20,7 +23,7 @@ select '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated
   '{"provider":"email","providers":["email"]}', '{"name":"테스트"}', now(), now(), '', '', '', ''
 where not exists (select 1 from auth.users where email = 'test@youngjin.ac.kr');
 
--- 4) 테스트 계정 (비밀번호는 저장소에 두지 않음: <TEST_PASSWORD> 자리에 직접 입력해 실행)
+-- 4) 테스트 계정 (users 테이블)
 insert into public.users (login_id, password_hash, name, email)
 values ('youngjin_test', crypt('<TEST_PASSWORD>', gen_salt('bf')), '테스트', 'test@youngjin.ac.kr')
 on conflict (login_id) do nothing;
