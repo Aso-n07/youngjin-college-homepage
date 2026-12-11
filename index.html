@@ -188,35 +188,37 @@
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /*
- * 인증 로직 (현재: 브라우저 localStorage 데모)
- * Supabase 연동 시 AuthService 의 메서드 구현만 교체하면 됩니다.
- *   - 로그인:   supabase.auth.signInWithPassword({ email, password })
- *   - 회원가입: supabase.auth.signUp({ email, password, options: { data: { name } } })
- *   - 로그아웃: supabase.auth.signOut()
- *   - 세션:     supabase.auth.getSession() / onAuthStateChange()
+ * 인증: Supabase Auth (프로젝트 uukxuogbnjtqhgpfrzvp)
+ * 테스트 계정: test@youngjin.ac.kr (users 테이블의 youngjin_test 와 같은 계정)
  */
+const SUPABASE_URL = 'https://uukxuogbnjtqhgpfrzvp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_aDYuR9xmkgTZaKXwRe1J9g_6HQrlTTH';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+const toUser = s => (s && s.user) ? { email: s.user.email, name: (s.user.user_metadata && s.user.user_metadata.name) || s.user.email } : null;
+
 const AuthService = {
-  key: 'yj_users',
-  sessionKey: 'yj_session',
-  _users() { return JSON.parse(localStorage.getItem(this.key) || '[]'); },
   async signUp({ email, password, name }) {
-    const users = this._users();
-    if (users.some(u => u.email === email)) throw new Error('이미 가입된 이메일입니다.');
-    users.push({ email, password, name });
-    localStorage.setItem(this.key, JSON.stringify(users));
-    return { email, name };
+    const { error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
+    if (error) throw new Error(error.message);
   },
   async signIn({ email, password }) {
-    const user = this._users().find(u => u.email === email && u.password === password);
-    if (!user) throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.');
-    const session = { email: user.email, name: user.name };
-    localStorage.setItem(this.sessionKey, JSON.stringify(session));
-    return session;
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.');
+    return toUser(data.session);
   },
-  async signOut() { localStorage.removeItem(this.sessionKey); },
-  getUser() { return JSON.parse(localStorage.getItem(this.sessionKey) || 'null'); }
+  async signOut() { await sb.auth.signOut(); },
+  getUser() { return currentUser; },
+  async init(cb) {
+    const { data } = await sb.auth.getSession();
+    currentUser = toUser(data.session);
+    cb(currentUser);
+    sb.auth.onAuthStateChange((_e, s) => { currentUser = toUser(s); });
+  }
 };
 
 const modal = document.getElementById('authModal');
@@ -286,7 +288,7 @@ form.addEventListener('submit', async e => {
   }
 });
 
-renderUser(AuthService.getUser());
+AuthService.init(renderUser);
 </script>
 
 </body>
